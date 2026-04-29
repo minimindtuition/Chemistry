@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atmosphere Layers Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --bg:#05090f; --surface:#0b1221; --card:#0f1a2e; --border:#1c3050;
+  --cyan:#00e5ff; --gold:#fbbf24; --green:#10b981; --red:#f87171;
+  --purple:#c084fc; --text:#cdd8e8; --muted:#4a6080;
+}
+body { font-family:'Sora',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+body::after { content:''; position:fixed; inset:0; background: radial-gradient(ellipse 60% 30% at 50% 0%,rgba(0,229,255,.07) 0%,transparent 70%), radial-gradient(ellipse 40% 20% at 50% 100%,rgba(192,132,252,.05) 0%,transparent 70%); pointer-events:none; z-index:0; }
+#stars { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.s { position:absolute; border-radius:50%; background:#fff; animation:tw var(--d) ease-in-out infinite var(--dl); }
+@keyframes tw { 0%,100%{opacity:.1} 50%{opacity:.9} }
+.wrap { position:relative; z-index:1; max-width:760px; margin:0 auto; padding:32px 16px 60px; }
+header { text-align:center; margin-bottom:36px; animation:fadeIn .8s ease both; }
+.eyebrow { font-family:'Orbitron',monospace; font-size:10px; letter-spacing:5px; color:var(--cyan); opacity:.7; margin-bottom:12px; text-transform:uppercase; }
+h1 { font-family:'Orbitron',monospace; font-size:clamp(20px,5vw,36px); font-weight:800; line-height:1.15; background:linear-gradient(120deg,#00e5ff 0%,#818cf8 50%,#c084fc 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; margin-bottom:10px; }
+.tagline { font-size:13px; color:var(--muted); letter-spacing:.5px; }
+.scoreboard { display:flex; justify-content:space-between; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 20px; margin-bottom:24px; }
+.score-item { text-align:center; }
+.score-label { font-size:10px; letter-spacing:2px; color:var(--muted); text-transform:uppercase; margin-bottom:4px; }
+.score-val { font-family:'Orbitron',monospace; font-size:20px; font-weight:800; color:var(--cyan); }
+.score-val.ans-v { color:var(--gold); }
+.score-val.cor-v { color:var(--green); }
+.prog-wrap { margin-bottom:28px; }
+.prog-row { display:flex; justify-content:space-between; font-size:11px; color:var(--muted); margin-bottom:6px; font-family:'Orbitron',monospace; }
+.prog-track { height:4px; background:var(--border); border-radius:4px; overflow:hidden; }
+.prog-fill { height:100%; background:linear-gradient(90deg,var(--cyan),var(--purple)); border-radius:4px; transition:width .5s ease; width:0%; }
+.q-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:22px 20px 20px; margin-bottom:16px; animation:slideUp .45s ease both; position:relative; overflow:hidden; }
+.q-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--ac,var(--cyan)); opacity:.55; }
+@keyframes slideUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.q-top { display:flex; gap:12px; align-items:flex-start; margin-bottom:16px; }
+.q-badge { font-family:'Orbitron',monospace; font-size:9px; padding:4px 10px; border-radius:4px; border:1px solid var(--ac,var(--cyan)); color:var(--ac,var(--cyan)); white-space:nowrap; margin-top:3px; background:rgba(0,229,255,.05); }
+.q-text { font-size:14.5px; font-weight:600; line-height:1.55; color:#dde8f5; }
+.options { display:flex; flex-direction:column; gap:9px; }
+.opt { display:flex; align-items:center; gap:12px; padding:11px 15px; border:1px solid var(--border); border-radius:8px; cursor:pointer; transition:all .2s ease; font-size:13.5px; color:#94a3b8; user-select:none; }
+.opt:hover:not(.disabled) { border-color:var(--ac,var(--cyan)); color:#e2e8f0; background:rgba(0,229,255,.04); transform:translateX(3px); }
+.opt .letter { font-family:'Orbitron',monospace; font-size:10px; width:24px; height:24px; border-radius:50%; border:1px solid var(--border); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:all .2s; }
+.opt:hover:not(.disabled) .letter { border-color:var(--ac,var(--cyan)); color:var(--ac,var(--cyan)); }
+.opt.correct { border-color:var(--green)!important; background:rgba(16,185,129,.08)!important; color:var(--green)!important; }
+.opt.correct .letter { border-color:var(--green); background:var(--green); color:#000; }
+.opt.wrong { border-color:var(--red)!important; background:rgba(248,113,113,.08)!important; color:var(--red)!important; }
+.opt.wrong .letter { border-color:var(--red); background:var(--red); color:#000; }
+.opt.disabled { cursor:default; }
+.opt.reveal-correct { border-color:var(--green)!important; background:rgba(16,185,129,.05)!important; color:var(--green)!important; }
+.feedback { margin-top:10px; padding:9px 13px; border-radius:7px; font-size:12.5px; display:none; line-height:1.5; }
+.feedback.show { display:block; animation:fadeIn .3s ease both; }
+.feedback.ok { background:rgba(16,185,129,.1); border:1px solid rgba(16,185,129,.25); color:#6ee7b7; }
+.feedback.err { background:rgba(248,113,113,.1); border:1px solid rgba(248,113,113,.25); color:#fca5a5; }
+#result { display:none; text-align:center; background:var(--surface); border:1px solid var(--border); border-radius:18px; padding:40px 24px; animation:fadeIn .6s ease both; margin-top:10px; }
+.result-icon { font-size:56px; margin-bottom:16px; }
+.result-title { font-family:'Orbitron',monospace; font-size:22px; font-weight:800; margin-bottom:8px; background:linear-gradient(90deg,var(--cyan),var(--purple)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+.result-score { font-size:48px; font-family:'Orbitron',monospace; font-weight:800; color:var(--gold); margin:16px 0; }
+.result-sub { font-size:13px; color:var(--muted); margin-bottom:28px; }
+.result-grade { font-size:14px; color:var(--text); margin-bottom:24px; }
+.btn-retry { display:inline-block; font-family:'Orbitron',monospace; font-size:12px; letter-spacing:2px; padding:13px 34px; border:1.5px solid var(--cyan); border-radius:8px; color:var(--cyan); background:rgba(0,229,255,.06); cursor:pointer; transition:all .2s; }
+.btn-retry:hover { background:rgba(0,229,255,.14); transform:translateY(-2px); box-shadow:0 0 24px rgba(0,229,255,.2); }
+#submit-btn { display:block; width:100%; max-width:300px; margin:24px auto 0; font-family:'Orbitron',monospace; font-size:12px; letter-spacing:2px; padding:14px 32px; background:linear-gradient(120deg,rgba(0,229,255,.15),rgba(192,132,252,.15)); border:1.5px solid var(--cyan); border-radius:10px; color:var(--cyan); cursor:pointer; transition:all .25s; }
+#submit-btn:hover:not(:disabled) { background:linear-gradient(120deg,rgba(0,229,255,.25),rgba(192,132,252,.25)); box-shadow:0 0 30px rgba(0,229,255,.2); transform:translateY(-2px); }
+#submit-btn:disabled { opacity:.35; cursor:default; }
+.ac-exo { --ac:#00e5ff; } .ac-thermo { --ac:#fb923c; } .ac-meso { --ac:#c084fc; } .ac-strato { --ac:#34d399; } .ac-tropo { --ac:#60a5fa; }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Science &middot; Earth Science</div>
+    <h1>Layers of the<br>Atmosphere</h1>
+    <p class="tagline">20 Questions &middot; Test Your Knowledge of Earth's Atmospheric Layers</p>
+  </header>
+  <div class="scoreboard">
+    <div class="score-item"><div class="score-label">Total</div><div class="score-val">20</div></div>
+    <div class="score-item"><div class="score-label">Answered</div><div class="score-val ans-v" id="answered-count">0</div></div>
+    <div class="score-item"><div class="score-label">Correct</div><div class="score-val cor-v" id="correct-count">0</div></div>
+  </div>
+  <div class="prog-wrap">
+    <div class="prog-row"><span>Progress</span><span id="prog-text">0 / 20</span></div>
+    <div class="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+  </div>
+  <div id="quiz-container"></div>
+  <button id="submit-btn" onclick="submitQuiz()" disabled>Submit Quiz</button>
+  <div id="result">
+    <div class="result-icon" id="result-icon">🌍</div>
+    <div class="result-title">Quiz Complete!</div>
+    <div class="result-score" id="result-score">0/20</div>
+    <div class="result-grade" id="result-grade"></div>
+    <div class="result-sub">Review the highlighted answers above to reinforce your learning.</div>
+    <button class="btn-retry" onclick="retryQuiz()">&#8635; &nbsp; Retry Quiz</button>
+  </div>
+</div>
+<script>
+(function(){
+  const s=document.getElementById('stars');
+  for(let i=0;i<120;i++){
+    const el=document.createElement('div');
+    el.className='s';
+    const sz=Math.random()*2+0.5;
+    el.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${2+Math.random()*4}s;--dl:${-Math.random()*4}s;`;
+    s.appendChild(el);
+  }
+})();
+
+const questions=[
+{q:“Which layer of the atmosphere is closest to Earth’s surface?”,opts:[“Stratosphere”,“Mesosphere”,“Troposphere”,“Thermosphere”],ans:2,layer:“tropo”,fact:“The Troposphere is the lowest and closest layer, reaching about 11 km above Earth.”},
+{q:“What is the average height of the Troposphere?”,opts:[“50 km”,“80 km”,“11 km”,“600 km”],ans:2,layer:“tropo”,fact:“The Troposphere extends to an average height of approximately 11 km.”},
+{q:“Which gases does the Troposphere contain?”,opts:[“Only O₂ and N₂”,“Water vapour, CO₂, N₂, O₂ and greenhouse gases”,“Helium and Hydrogen”,“Ozone only”],ans:1,layer:“tropo”,fact:“The Troposphere holds water vapour, CO₂, N₂, O₂, and greenhouse gases — where all weather happens.”},
+{q:“Hot air balloons are associated with which atmospheric layer?”,opts:[“Stratosphere”,“Mesosphere”,“Exosphere”,“Troposphere”],ans:3,layer:“tropo”,fact:“Hot air balloons fly within the Troposphere, the lowest atmospheric layer.”},
+{q:“Which layer contains the ozone layer that blocks ultraviolet rays?”,opts:[“Troposphere”,“Stratosphere”,“Mesosphere”,“Exosphere”],ans:1,layer:“strato”,fact:“The Stratosphere (11–50 km) contains the ozone layer that absorbs harmful UV radiation.”},
+{q:“Aeroplanes typically fly in which atmospheric layer?”,opts:[“Troposphere”,“Mesosphere”,“Exosphere”,“Stratosphere”],ans:3,layer:“strato”,fact:“Aeroplanes use the Stratosphere because conditions are calm, stable, and fuel-efficient.”},
+{q:“What is the temperature range in the Stratosphere?”,opts:[“17°C to -5°C”,”-5°C to -15°C”,“120°C to 2000°C”,“80°C to 100°C”],ans:1,layer:“strato”,fact:“The Stratosphere has temperatures between -5°C and -15°C.”},
+{q:“Which layer of the atmosphere is called the COLDEST layer?”,opts:[“Troposphere”,“Thermosphere”,“Mesosphere”,“Exosphere”],ans:2,layer:“meso”,fact:“The Mesosphere is the coldest layer of the atmosphere, where temperatures drop drastically.”},
+{q:“Meteors from space burn up in which atmospheric layer?”,opts:[“Exosphere”,“Stratosphere”,“Troposphere”,“Mesosphere”],ans:3,layer:“meso”,fact:“Meteors burn up in the Mesosphere (50–80 km) due to friction — creating shooting stars.”},
+{q:“The Mesosphere extends between which height range?”,opts:[“11 km to 50 km”,“80 km to 600 km”,“50 km to 80 km”,“600 km to 10,000 km”],ans:2,layer:“meso”,fact:“The Mesosphere spans from 50 km to 80 km above Earth’s surface.”},
+{q:“Which phenomenon is observed in the Mesosphere?”,opts:[“Formation of ozone”,“Auroras”,“Radio wave propagation”,“Spaceship orbit”],ans:2,layer:“meso”,fact:“Radio wave propagation is one of the phenomena associated with the Mesosphere.”},
+{q:“Which layer of the atmosphere is known as the HOTTEST layer?”,opts:[“Troposphere”,“Mesosphere”,“Stratosphere”,“Thermosphere”],ans:3,layer:“thermo”,fact:“The Thermosphere is the hottest layer, with temperatures reaching up to 2000°C due to solar radiation.”},
+{q:“The Thermosphere is most useful for which of the following?”,opts:[“Growing crops”,“Radio transmission”,“Ocean current control”,“Rainfall generation”],ans:1,layer:“thermo”,fact:“The Thermosphere reflects radio waves, enabling long-distance radio communication around Earth.”},
+{q:“Which lightest gases are found in the Thermosphere?”,opts:[“CO₂ and N₂”,“Water vapour and O₂”,“O₂, Helium, and Hydrogen”,“Ozone and Nitrogen”],ans:2,layer:“thermo”,fact:“The Thermosphere contains the lightest gases — O₂, helium, and hydrogen.”},
+{q:“What is the temperature range of the Thermosphere?”,opts:[”-5°C to -15°C”,“17°C to -5°C”,“120°C to 2000°C”,“Around 3,150°F”],ans:2,layer:“thermo”,fact:“The Thermosphere has extreme temperatures ranging from 120°C to 2000°C.”},
+{q:“Which layer is the 4th layer of the atmosphere from Earth’s surface?”,opts:[“Exosphere”,“Mesosphere”,“Stratosphere”,“Thermosphere”],ans:3,layer:“thermo”,fact:“The Thermosphere is the 4th layer, extending from 80 km to 600 km above Earth.”},
+{q:“The Exosphere extends up to approximately which height?”,opts:[“11 km to 50 km”,“50 km to 80 km”,“80 km to 600 km”,“600 km to 10,000 km”],ans:3,layer:“exo”,fact:“The Exosphere, the outermost layer, extends from 600 km all the way to 10,000 km.”},
+{q:“What is found in the Exosphere?”,opts:[“Ozone layer”,“Spacecraft and satellites”,“Meteors burning up”,“Clouds and rainfall”],ans:1,layer:“exo”,fact:“The Exosphere is where spacecraft and satellites orbit Earth at extreme altitudes.”},
+{q:“What is the approximate temperature of the Exosphere?”,opts:[“120°C”,“17°C”,“Around 3,150°F”,”-90°C”],ans:2,layer:“exo”,fact:“The Exosphere has an extreme temperature of around 3,150°F due to its proximity to space.”},
+{q:“Why are the layers of the atmosphere important?”,opts:[“They make the sky look blue”,“They protect life on Earth and make our planet livable”,“They cause volcanic eruptions”,“They control ocean tides”],ans:1,layer:“tropo”,fact:“Atmospheric layers shield Earth from harmful radiation, regulate temperature, and sustain all life.”}
+];
+
+const layerLabel={exo:“Exosphere”,thermo:“Thermosphere”,meso:“Mesosphere”,strato:“Stratosphere”,tropo:“Troposphere”};
+const layerClass={exo:“ac-exo”,thermo:“ac-thermo”,meso:“ac-meso”,strato:“ac-strato”,tropo:“ac-tropo”};
+let answered=0,correct=0,userAnswers=new Array(20).fill(null);
+
+function buildQuiz(){
+const c=document.getElementById(‘quiz-container’);
+c.innerHTML=’’;
+answered=0; correct=0; userAnswers=new Array(20).fill(null);
+updateBoard();
+questions.forEach((q,qi)=>{
+const card=document.createElement(‘div’);
+card.className=`q-card ${layerClass[q.layer]}`;
+card.id=`card-${qi}`;
+card.style.animationDelay=`${qi*0.04}s`;
+const letters=[‘A’,‘B’,‘C’,‘D’];
+const optsHtml=q.opts.map((o,oi)=>`<div class="opt" id="opt-${qi}-${oi}" onclick="selectAnswer(${qi},${oi})"><span class="letter">${letters[oi]}</span><span>${o}</span></div>`).join(’’);
+card.innerHTML=`<div class="q-top"><span class="q-badge">${String(qi+1).padStart(2,'0')} &middot; ${layerLabel[q.layer]}</span><span class="q-text">${q.q}</span></div><div class="options" id="opts-${qi}">${optsHtml}</div><div class="feedback" id="fb-${qi}"></div>`;
+c.appendChild(card);
+});
+}
+
+function selectAnswer(qi,oi){
+if(userAnswers[qi]!==null) return;
+userAnswers[qi]=oi; answered++;
+const isCorrect=oi===questions[qi].ans;
+if(isCorrect) correct++;
+document.querySelectorAll(`#opts-${qi} .opt`).forEach(el=>el.classList.add(‘disabled’));
+document.getElementById(`opt-${qi}-${oi}`).classList.add(isCorrect?‘correct’:‘wrong’);
+if(!isCorrect) document.getElementById(`opt-${qi}-${questions[qi].ans}`).classList.add(‘reveal-correct’);
+const fb=document.getElementById(`fb-${qi}`);
+fb.className=`feedback show ${isCorrect?'ok':'err'}`;
+fb.textContent=(isCorrect?’✓ Correct! ’:’✗ Incorrect. ’)+questions[qi].fact;
+updateBoard();
+if(answered===20){ const btn=document.getElementById(‘submit-btn’); btn.disabled=false; btn.textContent=‘✦  View My Results’; }
+}
+
+function updateBoard(){
+document.getElementById(‘answered-count’).textContent=answered;
+document.getElementById(‘correct-count’).textContent=correct;
+document.getElementById(‘prog-text’).textContent=`${answered} / 20`;
+document.getElementById(‘prog-fill’).style.width=`${(answered/20)*100}%`;
+}
+
+function submitQuiz(){
+document.getElementById(‘submit-btn’).style.display=‘none’;
+const r=document.getElementById(‘result’);
+r.style.display=‘block’;
+r.scrollIntoView({behavior:‘smooth’,block:‘center’});
+const pct=Math.round((correct/20)*100);
+document.getElementById(‘result-score’).textContent=`${correct} / 20`;
+let grade,icon;
+if(pct===100){grade=“🏆 Perfect Score! You’re a true atmosphere expert!”;icon=“🌌”;}
+else if(pct>=80){grade=“🌟 Excellent! Outstanding knowledge of the atmosphere.”;icon=“🚀”;}
+else if(pct>=60){grade=“☁️ Good effort! Review a few more layers to master it.”;icon=“🌍”;}
+else if(pct>=40){grade=“📚 Keep studying! There’s still much to explore.”;icon=“🔭”;}
+else{grade=“🌱 Don’t give up! Retry and you’ll improve!”;icon=“📖”;}
+document.getElementById(‘result-icon’).textContent=icon;
+document.getElementById(‘result-grade’).textContent=grade;
+}
+
+function retryQuiz(){
+document.getElementById(‘result’).style.display=‘none’;
+const btn=document.getElementById(‘submit-btn’);
+btn.style.display=‘block’; btn.disabled=true; btn.textContent=‘Submit Quiz’;
+window.scrollTo({top:0,behavior:‘smooth’});
+buildQuiz();
+}
+
+buildQuiz();
+</script>
+
+</body>
+</html>
